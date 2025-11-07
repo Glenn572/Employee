@@ -1,0 +1,48 @@
+server:
+  port: 8080
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/employeeManagement
+    username: postgres
+    password: pass123
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+  kafka:
+    topic:
+      message-events: message-events
+      order-events: employee-events
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      auto-offset-reset: latest
+      group-id: employee-consumer-group
+      key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.key.delegate.class: org.apache.kafka.common.serialization.StringDeserializer
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        spring.json.value.default.type: com.example.employee.domain.model.Employee # IMPORTANT: Full class name of your Employee model
+        spring.json.trusted.packages: com.example.employee.domain.model, com.example.employee.infra.adapters.in.messaging # Add your model's package here
+    listener:
+      ack-mode: record
+
+resilience4j:
+  ratelimiter:
+    instances:
+      globalLimiter:
+        limit-for-period: 5  # Allow 5 requests
+        limit-refresh-period: 1s # Allow 5 request/ sec
+        timeout-duration: 0 #Immediate failing
+
+
+
+
+
+
